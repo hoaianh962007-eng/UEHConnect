@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UEH Connect (Mekong to City) - Bản thử nghiệm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0B3B36;--teal2:#114B45;--orange:#C84B11;--orange2:#EA580C;--bg:#F5F7F9;--card:#fff;--line:#E2E8F0;--text:#0F172A;--muted:#64748B;--red:#DC2626;--green:#0D9488}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.55;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:inherit;text-decoration:none}
+h1{font-size:24px;line-height:1.3}h2{font-size:18px}h3{font-size:15px}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--orange2);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+.dark{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff;border:0}
+.muted{color:var(--muted);font-size:13px}.dark .muted{color:#B7D3CE}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 15px;border-radius:11px;font-weight:600;background:var(--teal);color:#fff;white-space:nowrap}
+.btn:hover{filter:brightness(1.12)}
+.btn.orange{background:var(--orange)}
+.btn.ghost{background:#fff;color:var(--text);border:1px solid var(--line)}
+.btn.sm{padding:5px 11px;font-size:12.5px;border-radius:9px}
+.btn.block{width:100%}
+.pill{padding:6px 13px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:500}
+.pill.on{background:var(--teal);border-color:var(--teal);color:#fff}
+label.pill{cursor:pointer;user-select:none}
+label.pill input{position:absolute;opacity:0;pointer-events:none}
+label.pill:has(input:checked){background:var(--teal);border-color:var(--teal);color:#fff}
+label.pill:has(input:focus-visible){outline:2px solid var(--orange2)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:600;background:#F1F5F9;color:#475569}
+.badge.green{background:#CCFBF1;color:#0F766E}.badge.red{background:#FEE2E2;color:var(--red)}.badge.orange{background:#FFEDD5;color:#9A3412}
+.field{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:12.5px;min-width:0}
+.input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:#fff;font-weight:400;font-size:14px}
+textarea{resize:vertical;min-height:80px}
+.check{display:flex;gap:8px;align-items:center;cursor:pointer}
+input[type=checkbox]{accent-color:var(--teal);width:16px;height:16px}
+.num{font-weight:800;font-size:24px}
+/* Đăng nhập */
+.auth{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:1080px;margin:auto;padding:28px;align-content:center}
+.auth>.card{padding:32px}
+.feature{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.08);padding:13px;border-radius:13px}
+.pw{position:relative}.pw .input{padding-right:46px}.pw button{position:absolute;right:8px;top:8px;padding:3px}
+.note{background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412;border-radius:11px;padding:9px 12px;font-size:12.5px}
+/* Khung ứng dụng */
+.top{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px 18px;height:64px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;color:var(--teal);white-space:nowrap}
+.logo b{background:var(--teal);color:#fff;border-radius:10px;padding:5px 8px;font-size:12px}
+.logo small{display:block;font-weight:500;color:var(--muted);font-size:11px;line-height:1.2}
+.search{flex:1;max-width:520px;margin:0 auto;position:relative}
+.search .input{padding-left:38px;background:var(--bg)}
+.search>svg{position:absolute;left:12px;top:12px;color:var(--muted)}
+.drop{position:absolute;top:calc(100% + 6px);right:0;width:310px;max-width:calc(100vw - 24px);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 35px rgba(15,23,42,.14);padding:6px;max-height:70vh;overflow:auto;z-index:40}
+.search .drop{left:0;width:100%}
+.drop button{display:block;width:100%;text-align:left;padding:9px 11px;border-radius:9px}
+.drop button:hover{background:#F1F5F9}
+.rel{position:relative}
+.icon-btn{position:relative;padding:8px;border-radius:10px;display:inline-flex}.icon-btn:hover{background:#F1F5F9}
+.dot{position:absolute;top:1px;right:0;background:var(--red);color:#fff;border-radius:99px;font-size:10px;min-width:16px;text-align:center;font-weight:700}
+.ava{width:34px;height:34px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.layout{display:grid;grid-template-columns:225px minmax(0,1fr)}
+.side{position:sticky;top:64px;height:calc(100vh - 64px);background:#fff;border-right:1px solid var(--line);padding:14px 10px;overflow:auto}
+.side a{display:flex;gap:11px;align-items:center;padding:10px 12px;border-radius:11px;font-weight:500;color:#334155;margin-bottom:2px}
+.side a:hover{background:#F1F5F9}.side a.on{background:var(--teal);color:#fff}
+main{padding:22px;max-width:1180px;width:100%;margin:0 auto}
+.menu-btn,.shade{display:none}
+.quick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.quick>*{display:flex;gap:9px;align-items:center;justify-content:center;padding:14px;border-radius:14px;background:#fff;border:1px solid var(--line);font-weight:600}
+.quick>.btn{background:var(--orange);border:0}
+.photo{height:112px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#114B45,#0D9488)}
+.photo svg.i{width:38px;height:38px;opacity:.75}
+.bar{height:9px;background:#E2E8F0;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .35s}
+.stars{display:flex;flex-direction:row-reverse;justify-content:flex-end}
+.stars input{position:absolute;opacity:0}
+.stars label{font-size:32px;color:#CBD5E1;cursor:pointer;padding:0 2px;line-height:1.1}
+.stars input:checked~label,.stars label:hover,.stars label:hover~label{color:#F59E0B}
+.stars input:focus-visible+label{outline:2px solid var(--orange2)}
+.star{color:#D97706;font-weight:700}
+.copy{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bg);border-radius:11px;padding:8px 11px}
+.copy span{overflow-wrap:anywhere}
+.step{display:flex;gap:12px;align-items:flex-start;padding:13px;border:1px solid var(--line);border-radius:13px;cursor:pointer}
+.step.done{background:#F0FDFA;border-color:#99F6E4}.step.done b{text-decoration:line-through;color:var(--muted)}
+.time{display:flex;gap:12px;align-items:flex-start}
+.date{background:#FFEDD5;color:#9A3412;font-weight:800;border-radius:10px;padding:6px 9px;flex:none}
+details{border-bottom:1px solid var(--line);padding:11px 0}summary{cursor:pointer;font-weight:600}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:60;display:grid;place-items:center;padding:14px}
+.modal>div{width:min(580px,100%);max-height:90vh;overflow:auto}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0F172A;color:#fff;padding:11px 18px;border-radius:12px;z-index:80;opacity:0;pointer-events:none;transition:opacity .25s;width:max-content;max-width:92vw}
+#toast.show{opacity:1}
+.empty{text-align:center;color:var(--muted);padding:30px}
+.post-body{white-space:pre-line;overflow-wrap:anywhere}
+h1,h2,h3,p,b{overflow-wrap:anywhere}
+@media(max-width:1020px){.split{grid-template-columns:minmax(0,1fr)!important}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){
+.auth{grid-template-columns:minmax(0,1fr);padding:14px}.auth>.card{padding:22px}
+.layout{grid-template-columns:minmax(0,1fr)}
+.side{position:fixed;top:0;left:0;height:100vh;width:250px;z-index:50;transform:translateX(-100%);transition:transform .22s;visibility:hidden}
+.nav-open .side{transform:none;visibility:visible}
+.nav-open .shade{display:block;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:45}
+.menu-btn{display:inline-flex}
+.top{flex-wrap:wrap;height:auto;padding:9px 12px;gap:6px}
+.search{order:5;flex-basis:100%;max-width:none}
+.logo small,.uname{display:none}
+.top .grow{flex:1}
+.rel.static{position:static}.rel.static .drop{right:12px}
+main{padding:14px}
+.quick{grid-template-columns:repeat(2,minmax(0,1fr))}.quick>.btn{grid-column:1/-1}
+}
+@media(max-width:600px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}h1{font-size:20px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+/* ---------- Tiện ích ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = v => String(v).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase();
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const today = () => new Date().toLocaleDateString("vi-VN", {day:"2-digit", month:"2-digit", year:"numeric"});
+const money = n => n.toLocaleString("vi-VN") + " triệu";
+const IC = {
+ home:'<path d="m3 11 9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/>',
+ bed:'<path d="M3 7v12M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11" r="2"/>',
+ bus:'<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 18v3M16 18v3M8 15h.01M16 15h.01"/>',
+ users:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M18 15c3 .6 4 2.7 4 6"/>',
+ star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/>',
+ route:'<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M9 19h8a3.5 3.5 0 0 0 0-7H7a3.5 3.5 0 0 1 0-7h8"/>',
+ alert:'<path d="M12 3 2 21h20zM12 10v4M12 17.5h.01"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>',
+ bell:'<path d="M18 9a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10 21h4"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+ menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+ heart:'<path d="M12 20S3 15 3 8.8A4.8 4.8 0 0 1 12 6.5a4.8 4.8 0 0 1 9 2.300C21 15 12 20 12 20z"/>',
+ chat:'<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/>',
+ save:'<path d="M6 3h12v18l-6-4-6 4z"/>',
+ eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>', shield:'<path d="M12 3 4 6v6c0 5 3.500 8 8 9 4.500-1 8-4 8-9V6zM9 12l2 2 4-4"/>'
+};
+const icon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+ 
+/* ---------- Dữ liệu mẫu (toàn bộ là minh họa) ---------- */
+const CAMPUS = {
+ A:"Cơ sở A - 59C Nguyễn Đình Chiểu, Q.3", B:"Cơ sở B - 279 Nguyễn Tri Phương, Q.10",
+ N:"Cơ sở N - Khu đô thị Nam TP, Bình Chánh", H:"Cơ sở H - 1A Hoàng Diệu, Phú Nhuận",
+ E:"Cơ sở E - 54 Nguyễn Văn Thủ, Q.1"
+};
+const TAGS = ["Tìm trọ","Hỏi đáp","Chia sẻ","Kinh nghiệm"];
+const AMEN = ["Máy lạnh","Gác lửng","Giờ giấc tự do","Bảo vệ 24/7","Không chung chủ","Máy giặt chung"];
+const ROOM_TYPES = ["Studio","Phòng trọ","Ở ghép","KTX"];
+const ALERT_TYPES = ["Cọc trọ ảo","Môi giới lừa đảo","Giả danh UEH / KTX","Việc làm & Khác"];
+const REVIEW_TAGS = ["Đúng như ảnh","Chủ trọ thân thiện","An ninh tốt","Giá hợp lý","Hơi ồn","Phí điện nước cao"];
+const FIELDS = ["Học tập","Cuộc sống","Nghề nghiệp"];
+const ACCOUNTS = {
+ "31231024568":{mssv:"31231024568",name:"Võ Hoàng Yến Nhi",k:"K49",campus:"B",phone:""},
+ "31221021894":{mssv:"31221021894",name:"Lê Minh Khôi",k:"K48",campus:"N",phone:""}
+};
+const STEPS = [
+ ["Xác nhận nguyện vọng luân chuyển","Xác nhận trên cổng thông tin sinh viên trước ngày 28/08."],
+ ["Chốt chỗ ở tại TP.HCM","Xem phòng trực tiếp, đọc kỹ hợp đồng rồi mới đặt cọc."],
+ ["Kiểm tra học phần và lịch học","Đối chiếu lịch học với cơ sở mới, tránh trùng ca di chuyển."],
+ ["Chuẩn bị hồ sơ và đăng ký tạm trú","Căn cước, thẻ sinh viên, hợp đồng thuê phòng."]
+];
+const TIMELINE = [
+ ["28/08","Hạn xác nhận luân chuyển HK2","Bắt buộc"],["02/09","Nghỉ lễ Quốc khánh, nên đặt vé xe sớm","Lưu ý"],
+ ["05/09","Ngày gợi ý chuyển đồ và nhận phòng","Chỗ ở"],["09/09","Buổi định hướng tại cơ sở mới","Sự kiện"],
+ ["14/09","Bắt đầu học tại TP.HCM","Học vụ"]
+];
+const MENTORS = [
+ {id:"m1",name:"Trần Gia Hân",k:"K47",field:"Học tập",campus:"B",about:"Gợi ý cách chọn học phần, ôn thi và làm việc nhóm."},
+ {id:"m2",name:"Nguyễn Quốc Bảo",k:"K48",field:"Học tập",campus:"N",about:"Hỗ trợ Toán kinh tế, Nguyên lý kế toán."},
+ {id:"m3",name:"Phạm Thảo Vy",k:"K48",field:"Cuộc sống",campus:"A",about:"Dân Vĩnh Long lên thành phố, rành chuyện thuê trọ và chi tiêu."},
+ {id:"m4",name:"Đặng Hữu Phước",k:"K47",field:"Cuộc sống",campus:"B",about:"Chia sẻ đường đi xe buýt, việc làm thêm an toàn."},
+ {id:"m5",name:"Lâm Ngọc Trâm",k:"K46",field:"Nghề nghiệp",campus:"H",about:"Góp ý CV, luyện phỏng vấn thực tập Marketing."},
+ {id:"m6",name:"Huỳnh Đức Anh",k:"K46",field:"Nghề nghiệp",campus:"E",about:"Định hướng thực tập ngành Tài chính - Ngân hàng."}
+];
+const BUSES = [
+ {name:"Bến xe Miền Tây → Cơ sở B",campus:"B",time:"35-45 phút",stops:["Bến xe Miền Tây","Kinh Dương Vương","Hồng Bàng","Nguyễn Tri Phương","Cơ sở B"]},
+ {name:"Bến xe Miền Tây → Cơ sở N",campus:"N",time:"30-40 phút",stops:["Bến xe Miền Tây","Quốc lộ 1A","Nguyễn Văn Linh","Cơ sở N"]},
+ {name:"Cơ sở B → Cơ sở A",campus:"A",time:"20-30 phút",stops:["Cơ sở B","Ngã sáu Cộng Hòa","Nguyễn Thị Minh Khai","Cơ sở A"]},
+ {name:"Cơ sở A → Cơ sở E",campus:"E",time:"10-15 phút",stops:["Cơ sở A","Hai Bà Trưng","Nguyễn Văn Thủ","Cơ sở E"]},
+ {name:"Cơ sở A → Cơ sở H",campus:"H",time:"20-30 phút",stops:["Cơ sở A","Nam Kỳ Khởi Nghĩa","Phan Đăng Lưu","Cơ sở H"]}
+];
+function seed(){
+ const rv = (name,stars,m,text,tags,date) => ({id:uid(),name,stars,m,text,tags,date});
+ const room = (id,name,address,campus,km,price,type,area,amen,reviews) => ({id,name,address,campus,km,price,type,area,amen,reviews});
+ return {
+ accounts: JSON.parse(JSON.stringify(ACCOUNTS)),
+ posts:[
+  {id:"p1",author:"Phạm Thảo Vy",tag:"Kinh nghiệm",title:"Checklist xem phòng trước khi đặt cọc",body:"1. Xem phòng trực tiếp.\n2. Hỏi rõ giá điện, nước, phí gửi xe.\n3. Yêu cầu hợp đồng và giấy tờ chứng minh quyền cho thuê.\n4. Không chuyển cọc khi chưa gặp người cho thuê.",date:"20/08/2026",likes:["a","b","c","d","e"],saves:[],comments:[{name:"Lê Minh Khôi",text:"Nhớ chụp lại hiện trạng phòng lúc nhận nữa nha."}]},
+  {id:"p2",author:"Lê Minh Khôi",tag:"Tìm trọ",title:"Tìm 1 bạn nam ở ghép gần Cơ sở N",body:"Phòng 22m², có gác, chia ra khoảng 1,6 triệu/người. Ưu tiên bạn từ Vĩnh Long lên.",date:"22/08/2026",likes:["a","b"],saves:[],comments:[]},
+  {id:"p3",author:"Võ Hoàng Yến Nhi",tag:"Hỏi đáp",title:"Từ bến xe Miền Tây về Cơ sở B đi sao tiện nhất?",body:"Mình mang theo 2 vali, nên đi xe buýt hay đặt xe công nghệ ạ?",date:"23/08/2026",likes:["a"],saves:[],comments:[{name:"Đặng Hữu Phước",text:"Hành lý nhiều thì đi xe công nghệ 4 chỗ, rủ thêm bạn chia tiền."}]},
+  {id:"p4",author:"Trần Gia Hân",tag:"Chia sẻ",title:"Tuần đầu ở thành phố của mình",body:"Đừng ngại hỏi anh chị khóa trên. Đi thử tuyến đường đến trường trước ngày học để canh giờ.",date:"24/08/2026",likes:["a","b","c"],saves:[],comments:[]}
+ ],
+ rooms:[
+  room("r1","Studio Hẻm 300 NTP - Q.10","Hẻm 300 Nguyễn Tri Phương, Quận 10","B",0.3,4.2,"Studio",25,["Máy lạnh","Giờ giấc tự do","Không chung chủ","Máy giặt chung"],[
+   rv("Minh Thư",5,[5,5,5],"Phòng sạch, đi bộ ra trường vài phút.",["Đúng như ảnh"],"10/08/2026"),
+   rv("Hoàng Nam",5,[5,4,5],"Hẻm yên tĩnh, chủ nhà sửa đồ nhanh.",["Chủ trọ thân thiện"],"05/08/2026"),
+   rv("Bảo Ngọc",5,[5,5,5],"An ninh ổn, có camera ở cổng.",["An ninh tốt"],"28/07/2026"),
+   rv("Quốc Huy",5,[5,4,5],"Giá đúng như thỏa thuận.",["Giá hợp lý"],"15/07/2026"),
+   rv("Thanh Trúc",4,[4,4,4],"Ổn, giờ cao điểm hơi ồn.",["Hơi ồn"],"02/07/2026")]),
+  room("r2","Phòng gác lửng Sư Vạn Hạnh","Đường Sư Vạn Hạnh, Quận 10","B",1.1,3.4,"Phòng trọ",20,["Gác lửng","Giờ giấc tự do","Máy giặt chung"],[rv("Gia Bảo",4,[4,5,4],"Rộng rãi, giá mềm.",["Giá hợp lý"],"01/08/2026")]),
+  room("r3","KTX mini Võ Thị Sáu","Đường Võ Thị Sáu, Quận 3","A",0.8,1.9,"KTX",30,["Máy lạnh","Bảo vệ 24/7","Máy giặt chung"],[rv("Khánh Linh",4,[4,5,5],"Giường tầng sạch, có tủ khóa.",["An ninh tốt"],"12/08/2026")]),
+  room("r4","Ở ghép khu Trung Sơn","Khu dân cư Trung Sơn, Bình Chánh","N",1.5,1.7,"Ở ghép",22,["Gác lửng","Không chung chủ"],[rv("Tấn Phát",4,[4,4,3],"Hợp túi tiền, đường tối cần chú ý.",["Giá hợp lý"],"08/08/2026")]),
+  room("r5","Studio ban công Phan Xích Long","Khu Phan Xích Long, Phú Nhuận","H",1.3,5.5,"Studio",28,["Máy lạnh","Bảo vệ 24/7","Không chung chủ","Giờ giấc tự do"],[rv("Ngọc Hà",5,[5,4,5],"Thoáng, có ban công, hơi cao giá.",["Đúng như ảnh"],"18/08/2026")]),
+  room("r6","Phòng trọ Đinh Tiên Hoàng","Đường Đinh Tiên Hoàng, Quận 1","E",0.9,3.8,"Phòng trọ",18,["Máy lạnh","Giờ giấc tự do"],[rv("Đức Tín",3,[4,3,4],"Gần trường nhưng phí điện cao.",["Phí điện nước cao"],"03/08/2026")])
+ ],
+ alerts:[
+  {id:"s1",type:"Cọc trọ ảo",title:"Đăng ảnh phòng đẹp giá rẻ, ép chuyển cọc giữ chỗ",desc:"Người đăng từ chối cho xem phòng, hối chuyển cọc trong 30 phút rồi chặn liên lạc.",info:[["SĐT","0900 000 111"],["STK","0000 1111 2222"],["Zalo","Chị Hà Phòng Rẻ (mẫu)"]],campus:"B",date:"2026-08-24",count:18,urgent:true},
+  {id:"s2",type:"Giả danh UEH / KTX",title:"Tin nhắn mạo danh thu phí giữ suất ký túc xá",desc:"Yêu cầu chuyển tiền vào tài khoản cá nhân. Hãy xác minh qua kênh chính thức của trường.",info:[["SĐT","0900 000 222"],["STK","0000 3333 4444"]],campus:"N",date:"2026-08-21",count:31,urgent:true},
+  {id:"s3",type:"Môi giới lừa đảo",title:"Thu phí xem phòng rồi dẫn đi phòng không đúng tin",desc:"Thu 200.000đ phí dẫn xem, phòng thực tế khác hẳn ảnh và không hoàn tiền.",info:[["SĐT","0900 000 333"],["Facebook","Môi giới Trọ Nhanh (mẫu)"]],campus:"A",date:"2026-08-15",count:9,urgent:false},
+  {id:"s4",type:"Việc làm & Khác",title:"Tuyển cộng tác viên online yêu cầu nạp tiền",desc:"Hứa hoa hồng cao khi làm nhiệm vụ, càng nạp càng không rút được.",info:[["Zalo","Tuyển CTV 500k/ngày (mẫu)"],["STK","0000 5555 6666"]],campus:"H",date:"2026-08-10",count:14,urgent:false}
+ ],
+ checks:{}, mentorRegs:[], tickets:[], read:{}
+ };
+}
+ 
+/* ---------- Lưu trữ ---------- */
+const KEY = "ueh_connect_v1";
+const store = {
+ get(k, s){ try { return JSON.parse((s ? sessionStorage : localStorage).getItem(k)); } catch { return null; } },
+ set(k, v, s){ try { (s ? sessionStorage : localStorage).setItem(k, JSON.stringify(v)); } catch {} },
+ del(k){ try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch {} }
+};
+let S = store.get(KEY) || seed();
+let session = store.get(KEY + "_user") || store.get(KEY + "_user", true);
+const save = () => store.set(KEY, S);
+const me = () => S.accounts[session];
+ 
+const NAV = [["home","Trang chủ","home"],["rooms","Tìm trọ","bed"],["bus","Xe buýt","bus"],["mentor","Mentor","users"],["reviews","Đánh giá","star"],["transfer","Luân chuyển","route"],["scam","Cảnh báo lừa đảo","alert"],["support","Hỗ trợ","help"],["settings","Cài đặt","gear"]];
+const freshUI = () => ({tag:"Tất cả",room:"r1",rf:{campus:"all",budget:"all",type:"all",amen:[]},af:{q:"",type:"Tất cả",campus:"all",sort:"new"},mfield:"Tất cả",mpick:"",bus:"all",menu:""});
+let ui = freshUI();
+let page = NAV.some(n => n[0] === location.hash.slice(1)) ? location.hash.slice(1) : "home";
+ 
+const opts = (list, sel) => list.map(o => { const [v,t] = Array.isArray(o) ? o : [o,o]; return `<option value="${esc(v)}" ${v===sel?"selected":""}>${esc(t)}</option>`; }).join("");
+const campusOpts = (sel, all) => opts([...(all ? [["all","Tất cả cơ sở"]] : []), ...Object.entries(CAMPUS)], sel);
+const initials = n => esc(n.trim().split(/\s+/).pop()[0].toUpperCase());
+const avg = (r, i) => r.reviews.length ? r.reviews.reduce((a,v) => a + (i === undefined ? v.stars : v.m[i]), 0) / r.reviews.length : 0;
+const head = (t, d, extra = "") => `<div class="row between"><div><h1>${t}</h1><p class="muted">${d}</p></div>${extra}</div>`;
+const doneList = () => S.checks[session] || [];
+const pct = () => Math.round(doneList().length / STEPS.length * 100);
+ 
+/* ---------- Đăng nhập ---------- */
+function authView(){
+ const feats = [["users","Hỏi đáp 1–1 cùng Mentor","Anh chị khóa trên đồng hành chuyện học và sống."],["shield","Tra cứu phòng trọ & KTX","Danh sách đã kiểm duyệt, kèm đánh giá thực tế."],["alert","Cảnh báo lừa đảo cộng đồng","Tra SĐT, số tài khoản nghi vấn trước khi chuyển tiền."]];
+ return `<div class="auth">
+ <section class="card dark stack" style="justify-content:space-between">
+  <div class="stack"><div class="row"><span class="badge orange">UEH Connect · Mekong to City</span></div>
+  <h1 style="font-size:28px">An tâm từ Phân hiệu Vĩnh Long lên các cơ sở TP.HCM</h1>
+  ${feats.map(f => `<div class="feature">${icon(f[0])}<div><b>${f[1]}</b><p class="muted">${f[2]}</p></div></div>`).join("")}</div>
+  <p class="muted">Cơ sở A · B · N · H · E<br>Hotline hỗ trợ (số minh họa): 1900 0000</p>
+ </section>
+ <section class="card stack">
+  <div><h2>Đăng nhập</h2><p class="muted">Chào mừng bạn đến với UEH Connect</p></div>
+  <p class="note"><b>Bản thử nghiệm</b>, không kết nối UEH Portal. Hãy nhập mật khẩu bất kỳ, <b>đừng dùng mật khẩu thật</b>. Mật khẩu không được lưu hay gửi đi.</p>
+  <form data-form="login" class="stack" autocomplete="off">
+   <label class="field">Mã số sinh viên (MSSV)<input class="input" name="mssv" inputmode="numeric" placeholder="VD: 31231024568" required maxlength="20"></label>
+   <div class="field"><label for="pw">Mật khẩu UEH Portal (nhập mật khẩu giả để thử)</label><div class="pw"><input class="input" id="pw" name="pw" type="password" placeholder="VD: demo123" required autocomplete="new-password"><button type="button" data-act="eye" aria-label="Ẩn/hiện mật khẩu">${icon("eye")}</button></div></div>
+   <label class="field">Cơ sở chuyển tiếp dự kiến<select name="campus">${campusOpts("B")}</select></label>
+   <label class="check"><input type="checkbox" name="remember" checked> Ghi nhớ phiên đăng nhập</label>
+   <button class="btn orange block">Đăng nhập vào UEH Connect</button>
+  </form>
+  <div class="stack" style="gap:8px"><b class="muted">Truy cập nhanh tài khoản mẫu</b>
+  ${Object.keys(ACCOUNTS).map(id => { const a = S.accounts[id]; return `<div class="copy"><button data-act="fill" data-id="${id}" style="text-align:left;display:flex;gap:10px;align-items:center"><span class="ava">${initials(a.name)}</span><span><b>${esc(a.name)}</b><br><span class="muted">${id} · ${a.k}</span></span></button><button class="btn sm" data-act="quick" data-id="${id}">Vào ngay</button></div>`; }).join("")}</div>
+ </section></div>`;
+}
+function login(id, remember = true){
+ session = id; store.del(KEY + "_user"); store.set(KEY + "_user", id, !remember);
+ ui = freshUI(); page = "home"; history.replaceState(null, "", "#home"); save(); render(); scrollTo(0,0);
+ toast("Xin chào, " + me().name + "!");
+}
+function logout(){ session = null; store.del(KEY + "_user"); ui = freshUI(); closeModal(); render(); scrollTo(0,0); }
+ 
+/* ---------- Khung ứng dụng ---------- */
+function notifs(){
+ return [
+  {id:"n1",page:"transfer",text:"Hạn xác nhận luân chuyển HK2: 28/08"},
+  {id:"n2",page:"scam",text:`Có ${S.alerts.filter(a=>a.urgent).length} cảnh báo lừa đảo khẩn cấp cần chú ý`},
+  {id:"n3",page:"rooms",text:`Gợi ý phòng gần Cơ sở ${me().campus} dành cho bạn`}
+ ];
+}
+function topbar(){
+ const u = me(), read = S.read[session] || [], unread = notifs().filter(n => !read.includes(n.id)).length;
+ let menu = "";
+ if (ui.menu === "bell") menu = `<div class="drop"><div class="row between" style="padding:6px 10px"><b>Thông báo</b><button class="muted" data-act="readall" style="width:auto;padding:2px 6px">Đánh dấu đã đọc</button></div>${notifs().map(n => `<button data-act="notif" data-id="${n.id}">${read.includes(n.id) ? "" : "🔸 "}${esc(n.text)}</button>`).join("")}</div>`;
+ if (ui.menu === "user") menu = `<div class="drop"><div style="padding:8px 11px"><b>${esc(u.name)}</b><p class="muted">${esc(u.mssv)} · ${esc(u.k)} · CS ${u.campus}</p></div><button data-act="go" data-id="settings">Hồ sơ & cài đặt</button><p class="muted" style="padding:6px 11px">Chuyển tài khoản</p>${Object.values(S.accounts).filter(a => a.mssv !== session).map(a => `<button data-act="quick" data-id="${esc(a.mssv)}">↺ ${esc(a.name)}</button>`).join("")}<button data-act="logout">Đăng nhập tài khoản khác</button><button data-act="logout" style="color:var(--red);font-weight:600">Đăng xuất</button></div>`;
+ return `<header class="top">
+ <button class="icon-btn menu-btn" data-act="nav" aria-label="Mở menu">${icon("menu")}</button>
+ <a class="logo" href="#home"><b>UEH</b><span>UEH Connect<small>Mekong to City</small></span></a>
+ <div class="search">${icon("search")}<input class="input" id="gsearch" placeholder="Tìm trọ, SĐT, cơ sở, bài viết, mentor..." aria-label="Tìm kiếm" autocomplete="off"><div id="gresult"></div></div>
+ <span class="grow"></span>
+ <div class="rel static"><button class="icon-btn" data-act="menu" data-id="bell" aria-label="Thông báo">${icon("bell")}${unread ? `<span class="dot">${unread}</span>` : ""}</button>${ui.menu === "bell" ? menu : ""}</div>
+ <div class="rel static"><button class="row icon-btn" data-act="menu" data-id="user" aria-label="Tài khoản"><span class="ava">${initials(u.name)}</span><b class="uname">${esc(u.name)}</b></button>${ui.menu === "user" ? menu : ""}</div>
+ </header>`;
+}
+ 
+/* ---------- Trang chủ ---------- */
+function postCard(p){
+ const liked = p.likes.includes(session), saved = p.saves.includes(session);
+ return `<article class="card stack" style="gap:9px"><div class="row between"><div class="row"><span class="ava">${initials(p.author)}</span><div><b>${esc(p.author)}</b><p class="muted">${p.date}</p></div></div><span class="badge orange">${p.tag}</span></div>
+ <div><h3>${esc(p.title)}</h3><p class="post-body">${esc(p.body.length > 120 ? p.body.slice(0,120) + "…" : p.body)}</p></div>
+ <div class="row"><button class="btn ghost sm" data-act="like" data-id="${p.id}" aria-pressed="${liked}" style="${liked ? "color:var(--red)" : ""}">${icon("heart")} ${p.likes.length}</button><button class="btn ghost sm" data-act="post" data-id="${p.id}">${icon("chat")} ${p.comments.length} · Chi tiết</button><button class="btn ghost sm" data-act="bookmark" data-id="${p.id}" aria-pressed="${saved}" style="${saved ? "color:var(--orange)" : ""}">${icon("save")} ${saved ? "Đã lưu" : "Lưu"}</button></div></article>`;
+}
+function home(){
+ const u = me();
+ const list = S.posts.filter(p => ui.tag === "Tất cả" || (ui.tag === "Đã lưu" ? p.saves.includes(session) : p.tag === ui.tag));
+ const next = STEPS.findIndex((_,i) => !doneList().includes(i));
+ const room = S.rooms.find(r => r.campus === u.campus) || S.rooms[0];
+ return `<div class="stack">
+ <section class="card dark row between" style="padding:22px"><div><h1>Xin chào, ${esc(u.name)}!</h1><p class="muted">${esc(u.k)} · Chuyển tiếp về ${CAMPUS[u.campus]}</p><p>Đã chuẩn bị <b>${pct()}%</b> cho kỳ luân chuyển.</p></div>
+ <button class="card" data-act="go" data-id="transfer" style="text-align:left;color:var(--text)"><p class="muted" style="color:var(--muted)">Hạn chót sắp tới</p><div class="num" style="color:var(--orange)">28/08</div><b>Hạn xác nhận luân chuyển HK2</b></button></section>
+ <nav class="quick">${[["rooms","Tìm trọ","bed"],["bus","Xe buýt","bus"],["mentor","Mentor","users"],["scam","Cảnh báo lừa đảo","alert"]].map(q => `<a href="#${q[0]}">${icon(q[2])}${q[1]}</a>`).join("")}<button class="btn" data-act="newpost">${icon("plus")}Đăng bài</button></nav>
+ <div class="split"><div class="stack"><h2>Bảng tin sinh viên</h2>
+ <div class="row">${["Tất cả",...TAGS,"Đã lưu"].map(t => `<button class="pill ${ui.tag===t?"on":""}" data-act="tag" data-id="${t}">${t}</button>`).join("")}</div>
+ ${list.map(postCard).join("") || `<div class="card empty">Chưa có bài viết nào ở mục này.</div>`}</div>
+ <aside class="stack"><div class="card stack" style="gap:10px"><h3>Gợi ý cho bạn</h3>
+ <button class="copy" data-act="go" data-id="transfer" style="text-align:left"><span>${next < 0 ? "Bạn đã hoàn tất checklist 🎉" : "Việc tiếp theo: <b>" + STEPS[next][0] + "</b>"}</span></button>
+ <button class="copy" data-act="room" data-id="${room.id}" style="text-align:left"><span><b>${esc(room.name)}</b><br><span class="muted">${money(room.price)}/tháng · ★ ${avg(room).toFixed(1)}</span></span></button>
+ <button class="copy" data-act="go" data-id="mentor" style="text-align:left"><span>Kết nối mentor cuộc sống để hỏi đường, hỏi trọ</span></button></div>
+ <div class="card dark stack" style="gap:9px"><h3>Cùng nhau lên phố</h3><p class="muted">Chia sẻ kinh nghiệm để bạn đi sau đỡ bỡ ngỡ.</p><button class="btn orange" data-act="newpost">Chia sẻ ngay</button></div></aside></div></div>`;
+}
+ 
+/* ---------- Phòng trọ & đánh giá ---------- */
+function rooms(){
+ const f = ui.rf;
+ const list = S.rooms.filter(r => (f.campus === "all" || r.campus === f.campus) && (f.type === "all" || r.type === f.type) &&
+  (f.budget === "all" || (f.budget === "low" && r.price < 2.5) || (f.budget === "mid" && r.price >= 2.5 && r.price <= 4) || (f.budget === "high" && r.price > 4)) &&
+  f.amen.every(a => r.amen.includes(a)));
+ return `<div class="stack">${head("Tìm phòng trọ","Phòng trọ & KTX đã kiểm duyệt (dữ liệu minh họa)")}
+ <form class="card stack" data-form="filter"><div class="grid3">
+ <label class="field">Cơ sở học tập<select name="campus">${campusOpts(f.campus,true)}</select></label>
+ <label class="field">Khoảng ngân sách<select name="budget">${opts([["all","Mọi mức giá"],["low","Dưới 2,5 triệu"],["mid","2,5 - 4 triệu"],["high","Trên 4 triệu"]],f.budget)}</select></label>
+ <label class="field">Loại hình phòng<select name="type">${opts([["all","Tất cả loại phòng"],...ROOM_TYPES.map(t=>[t,t])],f.type)}</select></label></div>
+ <div class="row">${AMEN.map(a => `<label class="pill"><input type="checkbox" name="amen" value="${a}" ${f.amen.includes(a)?"checked":""}>${a}</label>`).join("")}</div>
+ <div class="row"><button class="btn orange">${icon("search")}Lọc phòng</button><button type="button" class="btn ghost" data-act="clearfilter">Xóa lọc</button><span class="muted">${list.length} phòng phù hợp</span></div></form>
+ <div class="grid3">${list.map(r => `<article class="card stack" style="gap:9px"><div class="photo">${icon("bed")}</div><div class="row between"><span class="badge green">✓ Đã kiểm duyệt</span><span class="star">★ ${avg(r).toFixed(1)} <span class="muted">(${r.reviews.length})</span></span></div>
+ <div><h3>${esc(r.name)}</h3><p class="muted">Cách Cơ sở ${r.campus} ${r.km.toLocaleString("vi-VN")} km · ${r.type} · ${r.area}m²</p></div>
+ <div class="num" style="color:var(--orange);font-size:19px">${money(r.price)}<span class="muted">/tháng</span></div>
+ <div class="row" style="gap:5px">${r.amen.map(a => `<span class="badge">${a}</span>`).join("")}</div>
+ <button class="btn ${ui.room===r.id?"":"ghost"}" data-act="room" data-id="${r.id}" style="margin-top:auto">${ui.room===r.id?"Đang xem":"Chi tiết"}</button></article>`).join("")}</div>
+ ${list.length ? "" : `<div class="card empty">Không có phòng phù hợp. Thử bỏ bớt tiện ích hoặc đổi mức giá.</div>`}</div>`;
+}
+function reviews(){
+ const r = S.rooms.find(x => x.id === ui.room) || S.rooms[0];
+ const meter = (t,i) => `<div><div class="row between"><span>${t}</span><b>${avg(r,i).toFixed(1)}</b></div><div class="bar"><i style="width:${avg(r,i)*20}%"></i></div></div>`;
+ return `<div class="stack">${head("Đánh giá phòng trọ","Nhận xét thực tế giúp bạn chọn đúng chỗ ở",`<select data-change="pickroom" aria-label="Chọn phòng" style="max-width:340px">${opts(S.rooms.map(x=>[x.id,x.name]),r.id)}</select>`)}
+ <div class="split" style="grid-template-columns:minmax(0,1fr) minmax(0,420px)"><div class="stack">
+ <div class="card stack"><div><span class="badge green">✓ Đã kiểm duyệt</span><h2>${esc(r.name)}</h2><p class="muted">${esc(r.address)} · ${money(r.price)}/tháng</p></div>
+ <div class="row"><span class="num" style="font-size:38px">${avg(r).toFixed(1)}</span><div><b>/5</b><p class="muted">${r.reviews.length} đánh giá</p></div></div>
+ ${meter("Độ chính xác thông tin",0)}${meter("Giá cả hợp lý",1)}${meter("An ninh khu vực",2)}</div>
+ ${r.reviews.map(v => `<div class="card"><div class="row between"><b>${esc(v.name)}</b><span class="star">${"★".repeat(v.stars)}${"☆".repeat(5-v.stars)}</span></div><p class="post-body">${esc(v.text)}</p><div class="row">${v.tags.map(t=>`<span class="badge">${t}</span>`).join("")}<span class="muted">${v.date}</span></div></div>`).join("")}</div>
+ <form class="card stack" data-form="review"><h2>Đánh giá của bạn</h2>
+ <div><b>Số sao</b><div class="stars">${[5,4,3,2,1].map(n=>`<input type="radio" name="stars" id="st${n}" value="${n}" required><label for="st${n}" title="${n} sao">★</label>`).join("")}</div></div>
+ <div class="row">${REVIEW_TAGS.map(t=>`<label class="pill"><input type="checkbox" name="tags" value="${t}">${t}</label>`).join("")}</div>
+ ${["Độ chính xác thông tin","Giá cả hợp lý","An ninh khu vực"].map((t,i)=>`<label class="field">${t}<select name="m${i}">${opts([["","Theo số sao chung"],...["5","4","3","2","1"].map(n=>[n,n+" / 5"])],"")}</select></label>`).join("")}
+ <label class="field">Nhận xét thực tế<textarea name="text" required maxlength="600" placeholder="Phòng có đúng như tin đăng? Điện nước, an ninh thế nào?"></textarea></label>
+ <p class="muted">Đăng với tên: <b>${esc(me().name)}</b></p><button class="btn orange">Gửi đánh giá</button></form></div></div>`;
+}
+ 
+/* ---------- Cảnh báo lừa đảo ---------- */
+function alertList(){
+ const f = ui.af, q = norm(f.q.trim()), digits = q.replace(/[\s.\-]/g,"");
+ const list = S.alerts.filter(a => {
+  const text = norm([a.title,a.desc,a.type,...a.info.map(i=>i.join(" "))].join(" "));
+  const nums = a.info.map(i => i[1].replace(/[\s.\-]/g,"")).join("|");
+  return (f.type === "Tất cả" || a.type === f.type) && (f.campus === "all" || a.campus === f.campus) &&
+   (!q || text.includes(q) || (/^\d{4,}$/.test(digits) && nums.includes(digits)));
+ }).sort((a,b) => f.sort === "hot" ? b.count - a.count : b.date.localeCompare(a.date));
+ return list.map(a => { const mine = (a.voters||[]).includes(session); return `<article class="card stack" style="gap:9px;${a.urgent?"border-left:4px solid var(--red)":""}">
+ <div class="row between"><div class="row"><span class="badge red">${a.type}</span>${a.urgent?`<span class="badge red">Khẩn cấp</span>`:""}${a.by?`<span class="badge orange">Chờ kiểm duyệt</span>`:`<span class="badge green">✓ Đã kiểm duyệt</span>`}</div><span class="muted">CS ${a.campus} · ${a.date.split("-").reverse().join("/")}</span></div>
+ <div><h3>${esc(a.title)}</h3><p class="post-body">${esc(a.desc)}</p></div>
+ ${a.info.map((i,n) => `<div class="copy"><span><span class="muted">${esc(i[0])}:</span> <b>${esc(i[1])}</b></span><button class="btn ghost sm" data-act="copy" data-id="${a.id}" data-n="${n}">Sao chép</button></div>`).join("")}
+ <div class="row between"><span class="muted">${a.by ? "Gửi bởi " + esc(a.by) : "Tổng hợp từ cộng đồng"}</span><button class="btn ghost sm" data-act="vote" data-id="${a.id}">${mine?"✓ Đã xác nhận":"Tôi cũng gặp"} · ${a.count}</button></div></article>`; }).join("")
+ || `<div class="card empty">Không tìm thấy cảnh báo khớp. Điều này <b>không</b> có nghĩa là thông tin đó an toàn.</div>`;
+}
+function scam(){
+ const f = ui.af;
+ const stat = (n,t) => `<div class="card"><div class="num" style="color:var(--red)">${n}</div><p class="muted">${t}</p></div>`;
+ return `<div class="stack">${head("Cảnh báo Lừa đảo Sinh viên","Tra cứu trước khi chuyển tiền (SĐT, tài khoản trong bản này đều là dữ liệu giả)")}
+ <div class="grid3">${stat(S.alerts.length,"Cảnh báo trên hệ thống")}${stat(S.alerts.filter(a=>a.urgent).length,"Cảnh báo khẩn cấp")}${stat(S.alerts.reduce((s,a)=>s+a.count,0),"Lượt xác nhận từ cộng đồng")}</div>
+ <input class="input" data-input="aq" value="${esc(f.q)}" placeholder="🔍 Nhập SĐT, số tài khoản, tên Zalo/Facebook nghi vấn..." aria-label="Tra cứu">
+ <div class="row">${["Tất cả",...ALERT_TYPES].map(t=>`<button class="pill ${f.type===t?"on":""}" data-act="atype" data-id="${t}">${t}</button>`).join("")}</div>
+ <div class="grid2"><select data-change="acampus" aria-label="Lọc cơ sở">${campusOpts(f.campus,true)}</select><select data-change="asort" aria-label="Sắp xếp">${opts([["new","Mới nhất"],["hot","Nhiều người xác nhận"]],f.sort)}</select></div>
+ <div class="split" style="grid-template-columns:minmax(0,1fr) 340px"><div class="stack" id="alerts">${alertList()}</div>
+ <form class="card stack" data-form="alert"><h2>Gửi cảnh báo mới</h2><p class="muted">Người gửi: <b>${esc(me().name)}</b></p>
+ <label class="field">Loại lừa đảo<select name="type">${opts(ALERT_TYPES)}</select></label>
+ <label class="field">Tiêu đề<input class="input" name="title" required maxlength="120"></label>
+ <label class="field">Loại thông tin<select name="label">${opts(["SĐT","STK","Zalo","Facebook"])}</select></label>
+ <label class="field">Thông tin nghi vấn<input class="input" name="value" required maxlength="80" placeholder="SĐT / số tài khoản / tên"></label>
+ <label class="field">Cơ sở liên quan<select name="campus">${campusOpts(me().campus)}</select></label>
+ <label class="field">Diễn biến sự việc<textarea name="desc" required maxlength="600"></textarea></label>
+ <label class="check"><input type="checkbox" name="urgent"> Đánh dấu khẩn cấp</label>
+ <button class="btn" style="background:var(--red)">Gửi cảnh báo</button></form></div></div>`;
+}
+ 
+/* ---------- Mentor ---------- */
+function mentor(){
+ const info = {"Học tập":"Chọn học phần, ôn thi, phương pháp học.","Cuộc sống":"Thuê trọ, đi lại, chi tiêu, hòa nhập.","Nghề nghiệp":"CV, thực tập, định hướng ngành."};
+ const list = MENTORS.filter(m => ui.mfield === "Tất cả" || m.field === ui.mfield);
+ const regs = S.mentorRegs.filter(r => r.mssv === session);
+ return `<div class="stack">${head("Kết nối Mentor","Hỏi đáp 1–1 với anh chị khóa trên (hồ sơ minh họa)")}
+ <div class="grid3">${FIELDS.map(f=>`<div class="card stack ${ui.mfield===f?"dark":""}" style="gap:9px">${icon(f==="Học tập"?"star":f==="Cuộc sống"?"home":"route")}<h3>Mentor ${f.toLowerCase()}</h3><p class="muted">${info[f]}</p><button class="btn ${ui.mfield===f?"orange":""}" data-act="mfield" data-id="${f}">Tìm Mentor</button></div>`).join("")}</div>
+ <div class="split"><div class="stack" id="mlist"><div class="row between"><h2>Mentor ${ui.mfield==="Tất cả"?"nổi bật":ui.mfield.toLowerCase()}</h2>${ui.mfield!=="Tất cả"?`<button class="btn ghost sm" data-act="mfield" data-id="Tất cả">Xem tất cả</button>`:""}</div>
+ <div class="grid2">${list.map(m=>`<div class="card stack" style="gap:9px"><div class="row"><span class="ava">${initials(m.name)}</span><div><b>${m.name}</b><p class="muted">${m.k} · CS ${m.campus} · ${m.field}</p></div></div><p>${m.about}</p><button class="btn ghost sm" data-act="mpick" data-id="${m.id}" style="margin-top:auto">Chọn mentor này</button></div>`).join("")}</div></div>
+ <div class="stack"><form class="card stack" data-form="mentor"><h2>Đăng ký nhận hỗ trợ</h2>
+ <label class="field">Tên của bạn<input class="input" name="name" value="${esc(me().name)}" required maxlength="60"></label>
+ <label class="field">Chọn lĩnh vực muốn hỗ trợ<select name="field">${opts(FIELDS, ui.mpick ? MENTORS.find(m=>m.id===ui.mpick).field : (ui.mfield==="Tất cả"?"Học tập":ui.mfield))}</select></label>
+ <label class="field">Mentor mong muốn<select name="mentor">${opts([["","Để hệ thống ghép giúp"],...MENTORS.map(m=>[m.id,m.name+" - "+m.field])],ui.mpick)}</select></label>
+ <label class="field">Bạn cần hỏi gì?<textarea name="note" maxlength="400"></textarea></label><button class="btn orange">Gửi đăng ký</button></form>
+ ${regs.length?`<div class="card stack" style="gap:8px"><h3>Đăng ký của bạn</h3>${regs.map(r=>`<div class="copy"><span><b>${r.field}</b> · ${esc(r.mentorName)}<br><span class="muted">${r.date} · Đang chờ phản hồi</span></span><button class="btn ghost sm" data-act="unreg" data-id="${r.id}">Hủy</button></div>`).join("")}</div>`:""}</div></div></div>`;
+}
+ 
+/* ---------- Luân chuyển, xe buýt, hỗ trợ, cài đặt ---------- */
+function transfer(){
+ const d = doneList();
+ return `<div class="stack">${head("Luân chuyển Mekong – TP.HCM","Từ Phân hiệu Vĩnh Long đến " + CAMPUS[me().campus])}
+ <div class="card dark stack" style="gap:9px"><div class="row between"><b>Tiến độ chuẩn bị</b><span class="num">${pct()}%</span></div><div class="bar" role="progressbar" aria-valuenow="${pct()}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct()}%;background:var(--orange2)"></i></div><p class="muted">${d.length}/${STEPS.length} xong</p></div>
+ <div class="split" style="grid-template-columns:minmax(0,1fr) 360px"><div class="card stack"><div class="row between"><h2>Checklist 4 bước cần hoàn tất</h2><span class="badge green">${d.length}/${STEPS.length} xong</span></div>
+ ${STEPS.map((s,i)=>`<label class="step ${d.includes(i)?"done":""}"><input type="checkbox" data-change="step" data-id="${i}" ${d.includes(i)?"checked":""}><span><b>${i+1}. ${s[0]}</b><br><span class="muted">${s[1]}</span></span></label>`).join("")}</div>
+ <div class="card stack"><h2>Mốc thời gian quan trọng</h2>${TIMELINE.map(t=>`<div class="time"><span class="date">${t[0]}</span><div><b>${t[1]}</b><br><span class="badge">${t[2]}</span></div></div>`).join("")}<p class="muted">Mốc minh họa. Hãy đối chiếu thông báo chính thức của trường.</p></div></div></div>`;
+}
+function bus(){
+ const list = BUSES.filter(b => ui.bus === "all" || b.campus === ui.bus);
+ return `<div class="stack">${head("Xe buýt & di chuyển","Lộ trình liên cơ sở và điểm trung chuyển")}
+ <p class="note">Lộ trình và thời gian chỉ mang tính minh họa. Kiểm tra số tuyến, giờ chạy trên ứng dụng xe buýt trước khi đi.</p>
+ <div class="row">${["all",...Object.keys(CAMPUS)].map(c=>`<button class="pill ${ui.bus===c?"on":""}" data-act="bus" data-id="${c}">${c==="all"?"Tất cả":"Đến CS "+c}</button>`).join("")}</div>
+ <div class="grid2">${list.map(b=>`<div class="card stack" style="gap:9px"><div class="row between"><h3>${b.name}</h3><span class="badge green">${b.time}</span></div>${b.stops.map((s,i)=>`<div class="row"><span class="badge ${i===0||i===b.stops.length-1?"orange":""}">${i+1}</span>${s}</div>`).join("")}</div>`).join("")}</div></div>`;
+}
+function support(){
+ const faq = [["Khi nào cần xác nhận luân chuyển?","Mốc mẫu là 28/08 cho HK2. Xem mục Luân chuyển để theo dõi."],["Đã lỡ chuyển cọc cho đối tượng lừa đảo?","Lưu toàn bộ tin nhắn, biên lai; liên hệ ngân hàng ngay; trình báo công an nơi gần nhất; sau đó gửi cảnh báo để bạn khác tránh."],["Làm sao đổi cơ sở chuyển tiếp?","Vào Cài đặt, chọn cơ sở mới rồi bấm Lưu hồ sơ."]];
+ const mine = S.tickets.filter(t => t.mssv === session);
+ return `<div class="stack">${head("Hỗ trợ sinh viên","Câu hỏi thường gặp và gửi yêu cầu")}
+ <div class="split" style="grid-template-columns:minmax(0,1fr) 380px"><div class="card"><h2>Câu hỏi thường gặp</h2>${faq.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join("")}<p class="muted" style="margin-top:12px">Khẩn cấp: gọi 113. Hotline hỗ trợ (số minh họa): 1900 0000.</p></div>
+ <div class="stack"><form class="card stack" data-form="ticket"><h2>Gửi yêu cầu</h2><label class="field">Chủ đề<select name="topic">${opts(["Học vụ","Chỗ ở","Tài chính","Tâm lý","Khác"])}</select></label><label class="field">Nội dung<textarea name="text" required maxlength="500"></textarea></label><button class="btn">Gửi yêu cầu</button></form>
+ ${mine.length?`<div class="card stack" style="gap:8px"><h3>Yêu cầu của bạn</h3>${mine.map(t=>`<div class="copy"><span><b>${t.topic}</b> · ${t.date}<br>${esc(t.text)}</span></div>`).join("")}</div>`:""}</div></div></div>`;
+}
+function settings(){
+ const u = me();
+ return `<div class="stack">${head("Cài đặt","Hồ sơ của tài khoản đang đăng nhập")}
+ <div class="split"><form class="card stack" data-form="profile"><h2>Hồ sơ</h2><div class="grid2">
+ <label class="field">Họ và tên<input class="input" name="name" value="${esc(u.name)}" required maxlength="60"></label><label class="field">MSSV<input class="input" value="${esc(u.mssv)}" disabled></label>
+ <label class="field">Khóa<input class="input" name="k" value="${esc(u.k)}" maxlength="8"></label><label class="field">Số điện thoại<input class="input" name="phone" value="${esc(u.phone)}" maxlength="15" inputmode="tel"></label></div>
+ <label class="field">Cơ sở chuyển tiếp<select name="campus">${campusOpts(u.campus)}</select></label><button class="btn">Lưu hồ sơ</button></form>
+ <div class="stack"><div class="card stack" style="gap:9px"><h3>Phiên đăng nhập</h3><button class="btn ghost" data-act="logout">Đổi tài khoản</button><button class="btn" data-act="logout">Đăng xuất</button></div>
+ <div class="card stack" style="gap:9px"><h3>Dữ liệu thử nghiệm</h3><p class="muted">Xóa mọi thay đổi và khôi phục dữ liệu ban đầu.</p><button class="btn" style="background:var(--red)" data-act="reset">Reset dữ liệu mẫu</button></div></div></div></div>`;
+}
+ 
+/* ---------- Render, modal, thông báo ---------- */
+const VIEWS = {home,rooms,reviews,scam,mentor,transfer,bus,support,settings};
+function render(){
+ if (!session || !me()) { $("#app").innerHTML = authView(); document.body.classList.remove("nav-open"); return; }
+ $("#app").innerHTML = `${topbar()}<div class="layout"><aside class="side">${NAV.map(n=>`<a href="#${n[0]}" class="${page===n[0]?"on":""}" data-act="go" data-id="${n[0]}">${icon(n[2])}${n[1]}</a>`).join("")}</aside><div class="shade" data-act="nav"></div><main>${VIEWS[page]()}</main></div>`;
+}
+function go(p){
+ page = p; ui.menu = ""; document.body.classList.remove("nav-open"); closeModal();
+ history.replaceState(null, "", "#" + p); render(); scrollTo(0,0);
+}
+function openModal(html){
+ $("#modal").innerHTML = `<div class="modal" data-act="backdrop"><div class="card stack" role="dialog" aria-modal="true"><div class="row" style="justify-content:flex-end"><button class="btn ghost sm" data-act="close">Đóng ✕</button></div>${html}</div></div>`;
+}
+function closeModal(){ $("#modal").innerHTML = ""; }
+let timer;
+function toast(t){ const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(timer); timer = setTimeout(() => el.classList.remove("show"), 2400); }
+function postModal(id){
+ const p = S.posts.find(x => x.id === id);
+ openModal(`<div><span class="badge orange">${p.tag}</span><h2>${esc(p.title)}</h2><p class="muted">${esc(p.author)} · ${p.date}</p></div><p class="post-body">${esc(p.body)}</p>
+ <div class="row"><button class="btn ghost sm" data-act="like" data-id="${p.id}" data-modal="1">${icon("heart")} ${p.likes.includes(session)?"Đã thích":"Thích"} · ${p.likes.length}</button><button class="btn ghost sm" data-act="bookmark" data-id="${p.id}" data-modal="1">${icon("save")} ${p.saves.includes(session)?"Đã lưu":"Lưu"}</button></div>
+ <b>Bình luận (${p.comments.length})</b>${p.comments.map(c=>`<div class="copy"><span><b>${esc(c.name)}</b><br>${esc(c.text)}</span></div>`).join("")}
+ <form class="row" data-form="comment" data-id="${p.id}" style="flex-wrap:nowrap"><input class="input" name="text" placeholder="Viết bình luận..." required maxlength="300" aria-label="Bình luận"><button class="btn">Gửi</button></form>`);
+}
+function roomModal(id){
+ const r = S.rooms.find(x => x.id === id);
+ openModal(`<div class="photo">${icon("bed")}</div><div><span class="badge green">✓ Đã kiểm duyệt</span><h2>${esc(r.name)}</h2><p class="muted">${esc(r.address)}</p></div>
+ <div class="num" style="color:var(--orange)">${money(r.price)}/tháng</div><p>${r.type} · ${r.area}m² · Cách Cơ sở ${r.campus} ${r.km.toLocaleString("vi-VN")} km · <span class="star">★ ${avg(r).toFixed(1)}</span> (${r.reviews.length})</p>
+ <div class="row">${r.amen.map(a=>`<span class="badge">${a}</span>`).join("")}</div><p class="note">Xem phòng trực tiếp và đọc hợp đồng trước khi đặt cọc.</p>
+ <button class="btn orange" data-act="go" data-id="reviews">Xem & viết đánh giá</button>`);
+}
+function searchResults(q){
+ const box = $("#gresult"); q = norm(q.trim());
+ if (!q) { box.innerHTML = ""; return; }
+ const d = q.replace(/[\s.\-]/g,"");
+ const hit = t => norm(t).includes(q) || (/^\d{4,}$/.test(d) && norm(t).replace(/[\s.\-]/g,"").includes(d));
+ const res = [
+  ...S.rooms.filter(r=>hit(`${r.name} ${r.address} ${CAMPUS[r.campus]} ${r.type}`)).map(r=>["room",r.id,"Phòng trọ",r.name]),
+  ...S.alerts.filter(a=>hit(`${a.title} ${a.type} ${a.info.map(i=>i[1]).join(" | ")}`)).map(a=>["salert",a.id,"Cảnh báo",a.title]),
+  ...S.posts.filter(p=>hit(`${p.title} ${p.body} ${p.author}`)).map(p=>["post",p.id,"Bài viết",p.title]),
+  ...MENTORS.filter(m=>hit(`${m.name} mentor ${m.field} ${m.about}`)).map(m=>["smentor",m.id,"Mentor",m.name+" - "+m.field]),
+  ...Object.entries(CAMPUS).filter(c=>hit(c[1])).map(c=>["scampus",c[0],"Cơ sở",c[1]])
+ ].slice(0,8);
+ box.innerHTML = `<div class="drop">${res.map(r=>`<button data-act="${r[0]}" data-id="${r[1]}"><span class="badge">${r[2]}</span> ${esc(r[3])}</button>`).join("") || `<p class="empty">Không có kết quả</p>`}</div>`;
+}
+ 
+/* ---------- Sự kiện ---------- */
+const toggle = (arr, v) => arr.includes(v) ? arr.filter(x => x !== v) : [...arr, v];
+const ACT = {
+ eye(){ const i = $("#pw"); i.type = i.type === "password" ? "text" : "password"; },
+ fill(id){ const f = $('[data-form="login"]'); f.mssv.value = id; f.pw.value = "demo123"; f.campus.value = S.accounts[id].campus; toast("Đã điền sẵn tài khoản mẫu"); },
+ quick(id){ closeModal(); login(id); },
+ logout, go, close: closeModal,
+ nav(){ document.body.classList.toggle("nav-open"); },
+ menu(id){ ui.menu = ui.menu === id ? "" : id; render(); },
+ readall(){ S.read[session] = notifs().map(n=>n.id); save(); render(); },
+ notif(id){ const n = notifs().find(x=>x.id===id); S.read[session] = [...new Set([...(S.read[session]||[]),id])]; save(); if (n.id==="n3") ui.rf = {...freshUI().rf, campus: me().campus}; go(n.page); },
+ tag(id){ ui.tag = id; render(); },
+ like(id, el){ const p = S.posts.find(x=>x.id===id); p.likes = toggle(p.likes, session); save(); render(); if (el.dataset.modal) postModal(id); },
+ bookmark(id, el){ const p = S.posts.find(x=>x.id===id); p.saves = toggle(p.saves, session); save(); render(); if (el.dataset.modal) postModal(id); },
+ post(id){ $("#gresult") && ($("#gresult").innerHTML = ""); postModal(id); },
+ newpost(){ openModal(`<form class="stack" data-form="post"><h2>Đăng bài mới</h2><label class="field">Chủ đề<select name="tag">${opts(TAGS)}</select></label><label class="field">Tiêu đề<input class="input" name="title" required maxlength="120"></label><label class="field">Nội dung<textarea name="body" required maxlength="1500" style="min-height:130px"></textarea></label><button class="btn orange">Đăng bài</button></form>`); },
+ room(id){ ui.room = id; render(); roomModal(id); },
+ clearfilter(){ ui.rf = freshUI().rf; render(); },
+ atype(id){ ui.af.type = id; render(); },
+ copy(id, el){
+  const text = S.alerts.find(a=>a.id===id).info[el.dataset.n][1];
+  const ok = () => { el.textContent = "Đã sao chép"; toast("Đã sao chép: " + text); setTimeout(()=>el.textContent="Sao chép",1800); };
+  const fallback = () => { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); let done = false; try { done = document.execCommand("copy"); } catch {} t.remove(); done ? ok() : toast("Không sao chép được, hãy bôi đen để chép: " + text); };
+  navigator.clipboard ? navigator.clipboard.writeText(text).then(ok, fallback) : fallback();
+ },
+ vote(id){ const a = S.alerts.find(x=>x.id===id); a.voters = a.voters || []; const had = a.voters.includes(session); a.voters = toggle(a.voters, session); a.count += had ? -1 : 1; save(); render(); },
+ salert(id){ const a = S.alerts.find(x=>x.id===id); ui.af = {...freshUI().af, q:a.title}; go("scam"); },
+ mfield(id){ ui.mfield = id; ui.mpick = ""; render(); if (id !== "Tất cả") $("#mlist").scrollIntoView({behavior:"smooth",block:"nearest"}); },
+ mpick(id){ ui.mpick = id; render(); $('[data-form="mentor"]').scrollIntoView({behavior:"smooth",block:"center"}); },
+ smentor(id){ const m = MENTORS.find(x=>x.id===id); ui.mfield = m.field; ui.mpick = id; go("mentor"); },
+ scampus(id){ ui.rf = {...freshUI().rf, campus:id}; go("rooms"); },
+ unreg(id){ S.mentorRegs = S.mentorRegs.filter(r=>r.id!==id); save(); render(); toast("Đã hủy đăng ký"); },
+ bus(id){ ui.bus = id; render(); },
+ reset(){ openModal(`<h2>Khôi phục dữ liệu mẫu?</h2><p>Mọi bài viết, đánh giá, cảnh báo, checklist và hồ sơ bạn đã thay đổi sẽ bị xóa.</p><button class="btn" style="background:var(--red)" data-act="doreset">Đồng ý khôi phục</button>`); },
+ doreset(){ S = seed(); save(); if (!me()) return logout(); ui = freshUI(); closeModal(); render(); toast("Đã khôi phục dữ liệu mẫu"); }
+};
+document.addEventListener("click", e => {
+ const el = e.target.closest("[data-act]");
+ if (ui.menu && !e.target.closest(".rel")) { ui.menu = ""; if (!el) return render(); }
+ if (!e.target.closest(".search") && $("#gresult")) $("#gresult").innerHTML = "";
+ if (!el) return;
+ if (el.dataset.act === "backdrop") { if (e.target === el) closeModal(); return; }
+ if (el.tagName === "A") e.preventDefault();
+ ACT[el.dataset.act](el.dataset.id, el);
+});
+document.addEventListener("input", e => {
+ if (e.target.id === "gsearch") searchResults(e.target.value);
+ if (e.target.dataset.input === "aq") { ui.af.q = e.target.value; $("#alerts").innerHTML = alertList(); }
+});
+document.addEventListener("change", e => {
+ const t = e.target, c = t.dataset.change;
+ if (!c) return;
+ if (c === "pickroom") { ui.room = t.value; render(); }
+ if (c === "acampus") { ui.af.campus = t.value; $("#alerts").innerHTML = alertList(); }
+ if (c === "asort") { ui.af.sort = t.value; $("#alerts").innerHTML = alertList(); }
+ if (c === "step") { S.checks[session] = toggle(doneList(), Number(t.dataset.id)); save(); render(); }
+});
+document.addEventListener("keydown", e => {
+ if (e.key === "Escape") { closeModal(); document.body.classList.remove("nav-open"); if (ui.menu) { ui.menu = ""; render(); } if ($("#gresult")) $("#gresult").innerHTML = ""; }
+ if (e.key === "Enter" && e.target.id === "gsearch") { const b = $("#gresult button"); if (b) b.click(); }
+});
+document.addEventListener("submit", e => {
+ e.preventDefault();
+ const form = e.target, kind = form.dataset.form, fd = new FormData(form);
+ const v = k => String(fd.get(k) || "").trim();
+ const required = [...form.querySelectorAll("input[required]:not([type=radio]),textarea[required]")];
+ if (required.some(i => !i.value.trim())) return toast("Vui lòng điền đầy đủ thông tin");
+ if (kind === "login") {
+  const id = v("mssv").replace(/\s/g,"");
+  if (!/^[A-Za-z0-9]{3,20}$/.test(id)) return toast("MSSV chỉ gồm chữ và số, tối thiểu 3 ký tự");
+  if (!S.accounts[id]) S.accounts[id] = {mssv:id, name:"Sinh viên " + id.slice(-4), k: /^31\d{9}$/.test(id) ? "K" + (Number(id.slice(2,4)) + 26) : "UEH", campus:v("campus"), phone:""};
+  else S.accounts[id].campus = v("campus");
+  return login(id, fd.has("remember"));
+ }
+ if (kind === "post") { S.posts.unshift({id:uid(),author:me().name,tag:v("tag"),title:v("title"),body:v("body"),date:today(),likes:[],saves:[],comments:[]}); ui.tag = "Tất cả"; save(); go("home"); return toast("Đã đăng bài lên bảng tin"); }
+ if (kind === "comment") { const id = form.dataset.id; S.posts.find(p=>p.id===id).comments.push({name:me().name,text:v("text")}); save(); render(); return postModal(id); }
+ if (kind === "filter") { ui.rf = {campus:v("campus"),budget:v("budget"),type:v("type"),amen:fd.getAll("amen")}; return render(); }
+ if (kind === "review") {
+  const stars = Number(v("stars"));
+  if (!stars) return toast("Hãy chọn số sao");
+  S.rooms.find(r=>r.id===ui.room).reviews.unshift({id:uid(),name:me().name,stars,m:[0,1,2].map(i=>Number(v("m"+i))||stars),text:v("text"),tags:fd.getAll("tags"),date:today()});
+  save(); render(); return toast("Đã gửi đánh giá, điểm trung bình đã cập nhật");
+ }
+ if (kind === "alert") {
+  const now = new Date(), iso = new Date(now - now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  S.alerts.unshift({id:uid(),type:v("type"),title:v("title"),desc:v("desc"),info:[[v("label"),v("value")]],campus:v("campus"),date:iso,count:1,voters:[session],urgent:fd.has("urgent"),by:me().name});
+  ui.af = freshUI().af; save(); render(); scrollTo({top:0,behavior:"smooth"}); return toast("Đã thêm cảnh báo mới");
+ }
+ if (kind === "mentor") {
+  const m = MENTORS.find(x=>x.id===v("mentor"));
+  if (m && m.field !== v("field")) return toast("Mentor đã chọn thuộc lĩnh vực " + m.field);
+  S.mentorRegs.unshift({id:uid(),mssv:session,name:v("name"),field:v("field"),mentorName:m?m.name:"Chờ ghép mentor",note:v("note"),date:today()});
+  ui.mpick = ""; save(); render();
+  return openModal(`<h2>✅ Đăng ký thành công</h2><p>${esc(v("name"))}, yêu cầu hỗ trợ mảng <b>${esc(v("field"))}</b> đã được lưu. Bạn có thể xem hoặc hủy trong mục "Đăng ký của bạn".</p>`);
+ }
+ if (kind === "ticket") { S.tickets.unshift({mssv:session,topic:v("topic"),text:v("text"),date:today()}); save(); render(); return toast("Đã lưu yêu cầu hỗ trợ"); }
+ if (kind === "profile") { Object.assign(me(), {name:v("name"),k:v("k"),phone:v("phone"),campus:v("campus")}); save(); render(); return toast("Đã lưu hồ sơ"); }
+});
+window.addEventListener("hashchange", () => { const p = location.hash.slice(1); if (session && VIEWS[p] && p !== page) go(p); });
+render();
+</script>
+</body>
+</html>
+ 
